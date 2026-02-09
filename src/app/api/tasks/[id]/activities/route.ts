@@ -1,0 +1,27 @@
+import { NextRequest } from 'next/server';
+import { ActivityService } from '@/lib/services/activity.service';
+import { getUserFromRequest } from '@/lib/middleware/auth.middleware';
+import { withErrorHandler } from '@/lib/middleware/error.middleware';
+import { successResponse } from '@/lib/utils/api-response';
+
+/**
+ * GET /api/tasks/[id]/activities
+ * Get activities for a specific task
+ */
+async function getTaskActivities(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const user = await getUserFromRequest(req);
+  const taskId = params.id;
+
+  const { searchParams } = new URL(req.url);
+  const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : undefined;
+  const offset = searchParams.get('offset') ? parseInt(searchParams.get('offset')!) : undefined;
+
+  const activities = await ActivityService.getTaskActivities(user, taskId, limit, offset);
+
+  return successResponse(activities);
+}
+
+export const GET = withErrorHandler(getTaskActivities);
