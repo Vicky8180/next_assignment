@@ -10,10 +10,11 @@ import { successResponse } from '@/lib/utils/api-response';
  */
 async function getProjectActivities(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getUserFromRequest(req);
-  const projectId = params.id;
+  const { id } = await params;
+  const projectId = id;
 
   const { searchParams } = new URL(req.url);
   const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : undefined;

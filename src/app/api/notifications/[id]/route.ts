@@ -10,10 +10,11 @@ import { successResponse } from '@/lib/utils/api-response';
  */
 async function markAsRead(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getUserFromRequest(req);
-  const notificationId = params.id;
+  const { id } = await params;
+  const notificationId = id;
 
   await NotificationService.markAsRead(user, notificationId);
 
@@ -26,10 +27,11 @@ async function markAsRead(
  */
 async function deleteNotification(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getUserFromRequest(req);
-  const notificationId = params.id;
+  const { id } = await params;
+  const notificationId = id;
 
   await NotificationService.deleteNotification(user, notificationId);
 

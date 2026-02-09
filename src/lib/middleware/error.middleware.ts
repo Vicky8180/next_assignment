@@ -3,6 +3,7 @@
  * Centralized error handling for API routes
  */
 
+import { NextRequest } from 'next/server';
 import { AppError } from '@/lib/utils/errors';
 import { errorResponse } from '@/lib/utils/api-response';
 import { ZodError } from 'zod';
@@ -71,9 +72,9 @@ export function handleError(error: unknown): Response {
  * @returns Wrapped handler with error handling
  */
 export function withErrorHandler<T = any>(
-  handler: (req: Request, context: T) => Promise<Response>
+  handler: (req: NextRequest, context: T) => Promise<Response>
 ) {
-  return async (req: Request, context: T): Promise<Response> => {
+  return async (req: NextRequest, context: T): Promise<Response> => {
     try {
       return await handler(req, context);
     } catch (error) {

@@ -48,14 +48,14 @@ interface Task {
 
 const statusColors = {
   TODO: "gray",
-  IN_PROGRESS: "blue",
-  DONE: "green",
+  IN_PROGRESS: "info",
+  DONE: "success",
 } as const;
 
 const priorityColors = {
-  LOW: "gray",
-  MEDIUM: "yellow",
-  HIGH: "red",
+  LOW: "success",
+  MEDIUM: "warning",
+  HIGH: "danger",
 } as const;
 
 const statusLabels = {
@@ -237,7 +237,7 @@ export default function TaskDetailPage() {
                 <label className="text-sm font-medium text-gray-700 block mb-2">
                   Status
                 </label>
-                <Badge color={statusColors[task.status]}>
+                <Badge variant={statusColors[task.status]}>
                   {statusLabels[task.status]}
                 </Badge>
               </div>
@@ -246,7 +246,7 @@ export default function TaskDetailPage() {
                 <label className="text-sm font-medium text-gray-700 block mb-2">
                   Priority
                 </label>
-                <Badge color={priorityColors[task.priority]}>
+                <Badge variant={priorityColors[task.priority]}>
                   {priorityLabels[task.priority]}
                 </Badge>
               </div>
