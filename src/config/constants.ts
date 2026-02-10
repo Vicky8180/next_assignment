@@ -8,14 +8,12 @@ export const APP_NAME = 'Task Management System';
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
-  SIGNUP: '/signup',
   DASHBOARD: '/dashboard',
   PROJECTS: '/projects',
   TASKS: '/tasks',
   API: {
     AUTH: {
       LOGIN: '/api/auth/login',
-      SIGNUP: '/api/auth/signup',
       LOGOUT: '/api/auth/logout',
     },
     PROJECTS: '/api/projects',

@@ -87,31 +87,31 @@ export default function ActivitiesPage() {
   const getActivityIcon = (type: string) => {
     switch (type) {
       case "PROJECT_CREATED":
-        return "➕";
+        return "+";
       case "PROJECT_UPDATED":
-        return "✏️";
+        return "↻";
       case "PROJECT_DELETED":
-        return "🗑️";
+        return "×";
       case "PROJECT_STATUS_CHANGED":
-        return "📊";
+        return "⬌";
       case "MEMBER_ADDED":
-        return "👤";
+        return "+";
       case "MEMBER_REMOVED":
-        return "👤";
+        return "−";
       case "TASK_CREATED":
-        return "📋";
+        return "+";
       case "TASK_UPDATED":
-        return "✏️";
+        return "↻";
       case "TASK_DELETED":
-        return "🗑️";
+        return "×";
       case "TASK_ASSIGNED":
-        return "👷";
+        return "→";
       case "TASK_STATUS_CHANGED":
-        return "📊";
+        return "⬌";
       case "TASK_PRIORITY_CHANGED":
-        return "🔥";
+        return "!";
       default:
-        return "📌";
+        return "•";
     }
   };
 
@@ -231,12 +231,12 @@ export default function ActivitiesPage() {
                     <span>{formatTime(activity.createdAt)}</span>
                     {activity.project && (
                       <span className="flex items-center">
-                        📁 {activity.project.name}
+                        ◈ {activity.project.name}
                       </span>
                     )}
                     {activity.task && (
                       <span className="flex items-center">
-                        📋 {activity.task.title}
+                        • {activity.task.title}
                       </span>
                     )}
                   </div>

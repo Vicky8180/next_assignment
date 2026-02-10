@@ -32,10 +32,10 @@ interface KanbanColumnProps {
   countBg: string;
 }
 
-const statusEmoji: Record<string, string> = {
-  TODO: "📋",
-  IN_PROGRESS: "⚙️",
-  DONE: "✅",
+const statusSymbol: Record<string, string> = {
+  TODO: "○",
+  IN_PROGRESS: "◐",
+  DONE: "●",
 };
 
 export default function KanbanColumn({
@@ -56,7 +56,7 @@ export default function KanbanColumn({
         className={`rounded-t-xl border-t border-x px-4 py-3 ${color} ${textColor} flex items-center justify-between`}
       >
         <div className="flex items-center gap-2">
-          <span className="text-lg">{statusEmoji[status]}</span>
+          <span className="text-lg">{statusSymbol[status]}</span>
           <h3 className="font-semibold text-sm">{title}</h3>
         </div>
         <span className={`${countBg} rounded-full px-2.5 py-0.5 text-xs font-semibold`}>

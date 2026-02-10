@@ -137,19 +137,19 @@ export default function NotificationBell() {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "TASK_ASSIGNED":
-        return "📋";
+        return "→";
       case "TASK_UPDATED":
-        return "✏️";
+        return "↻";
       case "TASK_DUE_SOON":
-        return "⏰";
+        return "⏲";
       case "PROJECT_UPDATED":
-        return "📁";
+        return "◈";
       case "MEMBER_ADDED":
-        return "👥";
+        return "+";
       case "MENTION":
-        return "💬";
+        return "@";
       default:
-        return "🔔";
+        return "•";
     }
   };
 

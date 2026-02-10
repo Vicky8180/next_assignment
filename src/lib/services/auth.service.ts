@@ -4,46 +4,12 @@
  */
 
 import { AuthRepository } from '@/lib/repositories/auth.repository';
-import { hashPassword, verifyPassword } from '@/lib/utils/password';
+import { verifyPassword, hashPassword } from '@/lib/utils/password';
 import { generateToken } from '@/lib/utils/jwt';
-import { ConflictError, UnauthorizedError } from '@/lib/utils/errors';
-import type { SignupInput, LoginInput } from '@/lib/validators/auth.schema';
+import { UnauthorizedError } from '@/lib/utils/errors';
+import type { LoginInput, ChangePasswordInput } from '@/lib/validators/auth.schema';
 
 export class AuthService {
-  /**
-   * Registers a new user
-   */
-  static async signup(data: SignupInput) {
-    // Check if email already exists
-    const emailExists = await AuthRepository.emailExists(data.email);
-    if (emailExists) {
-      throw new ConflictError('Email already registered');
-    }
-
-    // Hash password
-    const passwordHash = await hashPassword(data.password);
-
-    // Create user
-    const user = await AuthRepository.createUser({
-      email: data.email,
-      name: data.name,
-      passwordHash,
-      role: data.role || 'MEMBER',
-    });
-
-    // Generate JWT token
-    const token = generateToken({
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-    });
-
-    return {
-      user,
-      token,
-    };
-  }
-
   /**
    * Authenticates a user and returns token
    */
@@ -85,5 +51,33 @@ export class AuthService {
       throw new UnauthorizedError('User not found');
     }
     return user;
+  }
+
+  /**
+   * Changes user password (authenticated user only)
+   */
+  static async changePassword(userId: string, data: ChangePasswordInput) {
+    // Get user with password hash
+    const user = await AuthRepository.findByEmail(
+      (await AuthRepository.findById(userId))!.email
+    );
+    
+    if (!user) {
+      throw new UnauthorizedError('User not found');
+    }
+
+    // Verify current password
+    const isValidPassword = await verifyPassword(data.currentPassword, user.passwordHash);
+    if (!isValidPassword) {
+      throw new UnauthorizedError('Current password is incorrect');
+    }
+
+    // Hash new password
+    const newPasswordHash = await hashPassword(data.newPassword);
+
+    // Update password
+    const updatedUser = await AuthRepository.updatePassword(userId, newPasswordHash);
+
+    return updatedUser;
   }
 }

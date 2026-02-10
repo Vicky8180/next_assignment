@@ -12,7 +12,20 @@ import {
   Button,
   Spinner,
 } from "@/components/ui";
-import { MagnifyingGlassIcon, UserIcon } from "@heroicons/react/24/outline";
+import {
+  MagnifyingGlassIcon,
+  UserIcon,
+  PlusIcon,
+  PencilIcon,
+  TrashIcon,
+  KeyIcon,
+} from "@heroicons/react/24/outline";
+import {
+  CreateUserModal,
+  EditUserModal,
+  DeleteUserConfirm,
+} from "@/components/features/team";
+import { ChangePasswordModal } from "@/components/features/auth/ChangePasswordModal";
 
 interface User {
   id: string;
@@ -37,6 +50,19 @@ export default function TeamPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredUsers, setFilteredUsers] = useState<UserWithStats[]>([]);
+  const [notification, setNotification] = useState<{
+    message: string;
+    type: "success" | "error";
+  } | null>(null);
+
+  // Modal states
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
+  const isAdmin = currentUser?.role === "ADMIN";
 
   useEffect(() => {
     fetchUsers();
@@ -55,6 +81,16 @@ export default function TeamPage() {
     }
   }, [searchQuery, users]);
 
+  // Auto-hide notification after 5 seconds
+  useEffect(() => {
+    if (notification) {
+      const timer = setTimeout(() => {
+        setNotification(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [notification]);
+
   const fetchUsers = async () => {
     try {
       const response = await fetch("/api/users", {
@@ -71,6 +107,51 @@ export default function TeamPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleCreateSuccess = (newUser: User) => {
+    setUsers((prev) => [...prev, newUser]);
+    setNotification({
+      message: `User ${newUser.name} created successfully!`,
+      type: "success",
+    });
+  };
+
+  const handleEditSuccess = (updatedUser: User) => {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === updatedUser.id ? { ...u, ...updatedUser } : u))
+    );
+    setNotification({
+      message: `User ${updatedUser.name} updated successfully!`,
+      type: "success",
+    });
+  };
+
+  const handleDeleteSuccess = () => {
+    if (selectedUser) {
+      setUsers((prev) => prev.filter((u) => u.id !== selectedUser.id));
+      setNotification({
+        message: `User ${selectedUser.name} deleted successfully!`,
+        type: "success",
+      });
+    }
+  };
+
+  const handlePasswordChangeSuccess = () => {
+    setNotification({
+      message: "Password changed successfully!",
+      type: "success",
+    });
+  };
+
+  const openEditModal = (user: User) => {
+    setSelectedUser(user);
+    setIsEditModalOpen(true);
+  };
+
+  const openDeleteModal = (user: User) => {
+    setSelectedUser(user);
+    setIsDeleteModalOpen(true);
   };
 
   const getRoleVariant = (role: string) => {
@@ -95,12 +176,37 @@ export default function TeamPage() {
 
   return (
     <div className="space-y-6">
+      {/* Notification */}
+      {notification && (
+        <div
+          className={`fixed top-4 right-4 z-50 px-6 py-4 rounded-lg shadow-lg border ${
+            notification.type === "success"
+              ? "bg-green-50 border-green-200 text-green-800"
+              : "bg-red-50 border-red-200 text-red-800"
+          }`}
+        >
+          <p className="font-medium">{notification.message}</p>
+        </div>
+      )}
+
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Team</h1>
-        <p className="text-gray-600 mt-1">
-          Manage and view all team members
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Team</h1>
+          <p className="text-gray-600 mt-1">
+            Manage and view all team members
+          </p>
+        </div>
+        {isAdmin && (
+          <Button
+            variant="primary"
+            onClick={() => setIsCreateModalOpen(true)}
+            className="flex items-center gap-2"
+          >
+            <PlusIcon className="h-5 w-5" />
+            Create User
+          </Button>
+        )}
       </div>
 
       {/* Stats */}
@@ -211,28 +317,99 @@ export default function TeamPage() {
                     </div>
                   </div>
 
-                  {user._count && (
-                    <div className="flex space-x-6 text-sm">
-                      <div className="text-center">
-                        <p className="text-gray-500 text-xs">Projects</p>
-                        <p className="font-semibold text-gray-900">
-                          {user._count.ownedProjects}
-                        </p>
+                  <div className="flex items-center gap-4">
+                    {user._count && (
+                      <div className="flex space-x-6 text-sm">
+                        <div className="text-center">
+                          <p className="text-gray-500 text-xs">Projects</p>
+                          <p className="font-semibold text-gray-900">
+                            {user._count.ownedProjects}
+                          </p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-gray-500 text-xs">Tasks</p>
+                          <p className="font-semibold text-gray-900">
+                            {user._count.assignedTasks}
+                          </p>
+                        </div>
                       </div>
-                      <div className="text-center">
-                        <p className="text-gray-500 text-xs">Tasks</p>
-                        <p className="font-semibold text-gray-900">
-                          {user._count.assignedTasks}
-                        </p>
-                      </div>
+                    )}
+
+                    <div className="flex gap-2">
+                      {/* Change Password button for current user */}
+                      {user.id === currentUser?.id && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setIsChangePasswordModalOpen(true)}
+                          className="flex items-center gap-1"
+                        >
+                          <KeyIcon className="h-4 w-4" />
+                          Change Password
+                        </Button>
+                      )}
+
+                      {/* Admin actions for all users */}
+                      {isAdmin && (
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openEditModal(user)}
+                            className="flex items-center gap-1"
+                          >
+                            <PencilIcon className="h-4 w-4" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openDeleteModal(user)}
+                            className="flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <TrashIcon className="h-4 w-4" />
+                            Delete
+                          </Button>
+                        </>
+                      )}
                     </div>
-                  )}
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </CardContent>
       </Card>
+
+      {/* Modals */}
+      <CreateUserModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onSuccess={handleCreateSuccess}
+      />
+      <EditUserModal
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedUser(null);
+        }}
+        onSuccess={handleEditSuccess}
+        user={selectedUser}
+      />
+      <DeleteUserConfirm
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+          setIsDeleteModalOpen(false);
+          setSelectedUser(null);
+        }}
+        onSuccess={handleDeleteSuccess}
+        user={selectedUser}
+      />
+      <ChangePasswordModal
+        isOpen={isChangePasswordModalOpen}
+        onClose={() => setIsChangePasswordModalOpen(false)}
+        onSuccess={handlePasswordChangeSuccess}
+      />
     </div>
   );
 }

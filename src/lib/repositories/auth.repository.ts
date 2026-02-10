@@ -65,4 +65,20 @@ export class AuthRepository {
     });
     return count > 0;
   }
+
+  /**
+   * Updates user password
+   */
+  static async updatePassword(userId: string, passwordHash: string) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+      },
+    });
+  }
 }

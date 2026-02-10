@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useAppDispatch } from "@/store/hooks";
 import { setCredentials } from "@/store/slices/authSlice";
 import { Button, Input, Card } from "@/components/ui";
@@ -75,7 +74,7 @@ export default function LoginPage() {
           <Input
             type="email"
             label="Email Address"
-            placeholder="john@example.com"
+            placeholder="Enter your email"
             value={formData.email}
             onChange={(e) =>
               setFormData({ ...formData, email: e.target.value })
@@ -104,16 +103,6 @@ export default function LoginPage() {
           >
             Sign In
           </Button>
-
-          <div className="text-center text-sm text-gray-600">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/auth/signup"
-              className="text-blue-600 hover:text-blue-700 font-medium"
-            >
-              Sign up
-            </Link>
-          </div>
         </form>
       </Card>
     </div>
